@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>Smart Parking Dashboard - Live Update</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        :root {
+            --primary-gold: #d4af37;
+            --primary-gold-light: #f4d03f;
+            --primary-gold-dark: #b8962e;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(20, 20, 30, 0.8);
+            --card-border: rgba(212, 175, 55, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --success: #00e676;
+            --danger: #ff5252;
+            --upcoming: #757575;
+            --glow-gold: 0 0 30px rgba(212, 175, 55, 0.3);
+            --glow-gold-strong: 0 0 40px rgba(212, 175, 55, 0.5), 0 0 80px rgba(212, 175, 55, 0.2);
+        }
+
+        body {
+            min-height: 100vh;
+            background: 
+                radial-gradient(ellipse at top, #1a1a2e 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #2d1f3d 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%);
+            background-attachment: fixed;
+            padding: 30px;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-box {
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.95) 0%, rgba(15, 15, 25, 0.98) 100%);
+            border-radius: 24px;
+            padding: 50px 40px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), var(--glow-gold);
+            max-width: 420px;
+            width: 100%;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-gold-light) 30%, var(--primary-gold) 70%, var(--primary-gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            text-align: center;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1rem;
+            background: linear-gradient(145deg, rgba(25, 25, 40, 0.9) 0%, rgba(15, 15, 25, 0.95) 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-dark) 100%);
+            border: none;
+            border-radius: 12px;
+            color: #0a0a0f;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-error {
+            color: var(--danger);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-toggle {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .login-toggle a {
+            color: var(--primary-gold);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .login-toggle a:hover {
+            color: var(--primary-gold-light);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .login-success {
+            color: var(--success);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .login-success.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 82, 82, 0.2);
+            border: 1px solid var(--danger);
+            border-radius: 8px;
+            color: var(--danger);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 82, 82, 0.3);
+        }
+
+        .login-container.hidden {
+            display: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 25px 40px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(20, 20, 30, 0.9) 100%);
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(212, 175, 55, 0.1);
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%);
+            filter: blur(60px);
+            pointer-events: none;
+            animation: headerGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-gold-light) 30%, var(--primary-gold) 70%, var(--primary-gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: var(--glow-gold-strong);
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.5));
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 15px;
+        }
+
+        .header-status {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            padding: 12px 24px;
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.9) 0%, rgba(20, 20, 30, 0.95) 100%);
+            border-radius: 50px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 15px var(--success), 0 0 30px var(--success);
+        }
+
+        .status-dot.disconnected {
+            background: var(--danger);
+            box-shadow: 0 0 15px var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Search Container */
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto 40px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 25px 15px 50px;
+            font-size: 1rem;
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.95) 0%, rgba(15, 15, 25, 0.98) 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 50px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Branch Selection Grid */
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .branch-card {
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.95) 0%, rgba(15, 15, 25, 0.98) 100%);
+            border-radius: 24px;
+            padding: 40px 30px;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.35s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .branch-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+        }
+
+        .branch-card:hover {
+            transform: scale(1.05) translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), var(--glow-gold);
+            border-color: var(--primary-gold);
+        }
+
+        .branch-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .branch-name {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .branch-available {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .branch-available.green {
+            color: var(--success);
+            text-shadow: 0 0 40px rgba(0, 230, 118, 0.6);
+        }
+
+        .branch-available.red {
+            color: var(--danger);
+            text-shadow: 0 0 40px rgba(255, 82, 82, 0.6);
+        }
+
+        .branch-available.gray {
+            color: var(--upcoming);
+        }
+
+        .branch-status {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .branch-status.available {
+            color: var(--success);
+        }
+
+        .branch-status.full {
+            color: var(--danger);
+        }
+
+        .branch-status.upcoming {
+            color: var(--upcoming);
+        }
+
+        /* Slot Details Page */
+        .slot-details-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 20px;
+            max-width: 95%;
+            margin: 0 auto 40px;
+            padding: 20px 25px;
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.95) 0%, rgba(15, 15, 25, 0.98) 100%);
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            position: relative;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--primary-gold);
+        }
+
+        .slot-details-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .slot-details-title span {
+            font-size: 2rem;
+            margin-right: 10px;
+        }
+
+        .slot-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 95%;
+            margin: 0 auto 40px;
+        }
+
+        .slot-summary-card {
+            background: linear-gradient(145deg, rgba(35, 35, 50, 0.95) 0%, rgba(15, 15, 25, 0.98) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .slot-summary-card.total::before {
+            background: var(--primary-gold);
+        }
+
+        .slot-summary-card.available::before {
+            background: var(--success);
+        }
+
+        .slot-summary-card.occupied::before {
+            background: var(--danger);
+        }
+
+        .slot-summary-card.price::before {
+            background: var(--primary-gold);
+        }
+
+        .slot-summary-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .slot-summary-card.total .slot-summary-number {
+            background: linear-gradient(135deg, #fff 0%, var(--primary-gold-light) 50%, var(--primary-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slot-summary-card.available .slot-summary-number {
+            color: var(--success);
+        }
+
+        .slot-summary-card.occupied .slot-summary-number {
+            color: var(--danger);
+        }
+
+        .slot-summary-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Slot Grid */
+        .slot-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        .slot-box {
+            background: linear-gradient(145deg, rgba(45, 45, 60, 0.9) 0%, rgba(25, 25, 35, 0.95) 100%);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .slot-box.available {
+            border-color: rgba(0, 230, 118, 0.4);
+        }
+
+        .slot-box.available::before {
+            background: var(--success);
+            box-shadow: 0 0 20px var(--success);
+        }
+
+        .slot-box.occupied {
+            border-color: rgba(255, 82, 82, 0.4);
+        }
+
+        .slot-box.occupied::before {
+            background: var(--danger);
+            box-shadow: 0 0 20px var(--danger);
+        }
+
+        .slot-box.upcoming {
+            border-color: rgba(117, 117, 117, 0.4);
+        }
+
+        .slot-box.upcoming::before {
+            background: var(--upcoming);
+        }
+
+        .slot-box:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .slot-box-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .slot-box.available .slot-box-number {
+            color: var(--success);
+        }
+
+        .slot-box.occupied .slot-box-number {
+            color: var(--danger);
+        }
+
+        .slot-box.upcoming .slot-box-number {
+            color: var(--upcoming);
+        }
+
+        .slot-box-status {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .slot-box.available .slot-box-status {
+            background: rgba(0, 230, 118, 0.2);
+            color: var(--success);
+        }
+
+        .slot-box.occupied .slot-box-status {
+            background: rgba(255, 82, 82, 0.2);
+            color: var(--danger);
+        }
+
+        .slot-box.upcoming .slot-box-status {
+            background: rgba(117, 117, 117, 0.2);
+            color: var(--upcoming);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .status-bar {
+            animation: fadeIn 0.8s ease forwards;
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px 15px;
+                margin-bottom: 30px;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .header p {
+                font-size: 0.75rem;
+                margin-bottom: 10px;
+            }
+            
+            .header-status {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .status-bar {
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+            
+            .status-item {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .search-container {
+                margin-bottom: 25px;
+                padding: 0 15px;
+            }
+            
+            .branch-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 0 15px;
+            }
+            
+            .branch-card {
+                padding: 30px 20px;
+            }
+            
+            .branch-icon {
+                font-size: 2.5rem;
+            }
+            
+            .branch-name {
+                font-size: 1.3rem;
+            }
+            
+            .branch-available {
+                font-size: 3rem;
+            }
+            
+            .branch-available, 
+            .branch-available.green, 
+            .branch-available.red,
+            .branch-available.gray {
+                font-size: 1.4rem;
+            }
+            
+            .slot-summary {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 0 15px;
+            }
+            
+            .slot-summary-card {
+                padding: 20px 15px;
+            }
+            
+            .slot-summary-number {
+                font-size: 2rem;
+            }
+            
+            .slot-details-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+                margin-bottom: 25px;
+            }
+            
+            .slot-details-title {
+                font-size: 1.3rem;
+            }
+            
+            .back-btn {
+                position: static;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .slot-grid {
+                grid-template-columns: 1fr;
+                padding: 0 15px;
+                gap: 15px;
+            }
+            
+            .slot-box {
+                padding: 25px 20px;
+            }
+            
+            .slot-box-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Android specific optimizations */
+        @media (pointer: coarse) {
+            .branch-card,
+            .back-btn,
+            .slot-box {
+                -webkit-tap-highlight-color: rgba(212, 175, 55, 0.3);
+            }
+            
+            .branch-card:active,
+            .back-btn:active,
+            .slot-box:active {
+                transform: scale(0.98);
+            }
+        }
+
+        /* Landscape mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .branch-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Login Page Responsive */
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+            
+            .login-title {
+                font-size: 1.5rem;
+            }
+            
+            .login-logo-icon {
+                font-size: 3rem;
+            }
+            
+            .logout-btn {
+                top: 10px;
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-logo">
+                <span class="login-logo-icon">🅿️</span>
+                <h1 class="login-title">Smart Parking</h1>
+                <p class="login-subtitle" id="loginSubtitle">Dashboard Login</p>
+            </div>
+            <div class="login-error" id="loginError"></div>
+            <div class="login-success" id="loginSuccess"></div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="username">Email</label>
+                    <input type="email" class="form-input" id="username" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-input" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="regName">Full Name</label>
+                    <input type="text" class="form-input" id="regName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Email</label>
+                    <input type="email" class="form-input" id="regEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Password</label>
+                    <input type="password" class="form-input" id="regPassword" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+                    <input type="password" class="form-input" id="regConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="login-btn">Register</button>
+            </form>
+            
+            <div class="login-toggle">
+                <span id="toggleText">Don't have an account?</span>
+                <a href="#" id="toggleBtn" onclick="toggleLoginRegister(event)">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Button -->
+    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()" style="display: none;">
+        <span>🚪</span> Logout
+    </button>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container" id="dashboardContainer">
+    <div class="header">
+        <h1> Smart Parking Dashboard</h1>
+        <p>Live Update</p>
+        <div class="header-status">
+            <div class="status-item">
+                <div class="status-dot" id="connectionDot"></div>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+            <div class="status-item">
+                <span>Last Update: </span>
+                <span id="lastUpdate"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar" style="display: none;">
+    </div>
+
+    <!-- Main Page - Branch Selection -->
+        <div class="page active" id="mainPage">
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="branchSearch" placeholder="Search branches..." onkeyup="searchBranches()">
+        </div>
+        <div class="branch-grid">
+            <div class="branch-card" onclick="showSlotDetails('mall')">
+                <div class="branch-icon">🏬</div>
+                <div class="branch-name">Mall Parking</div>
+                <div class="branch-available green" id="mallAvailable">-</div>
+                <div class="branch-status available" id="mallStatus">Available</div>
+            </div>
+            
+            <div class="branch-card" onclick="showSlotDetails('bus')">
+                <div class="branch-icon">🚌</div>
+                <div class="branch-name">Bus Stand</div>
+                <div class="branch-available green" id="busAvailable">-</div>
+                <div class="branch-status available" id="busStatus">Available</div>
+            </div>
+            
+            <div class="branch-card" onclick="showSlotDetails('pothys')">
+                <div class="branch-icon">🛒</div>
+                <div class="branch-name">Pothys</div>
+                <div class="branch-available gray" id="pothysAvailable">-</div>
+                <div class="branch-status upcoming" id="pothysStatus">Coming Soon</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slot Details Page -->
+    <div class="page" id="slotDetailsPage">
+        <div class="slot-details-header">
+            <button class="back-btn" onclick="goBack()">
+                ← Back
+            </button>
+            <div class="slot-details-title" id="detailsTitle">
+                <span>🏬</span> Mall Parking
+            </div>
+        </div>
+
+        <div class="slot-summary">
+            <div class="slot-summary-card total">
+                <div class="slot-summary-number" id="detailTotal">2</div>
+                <div class="slot-summary-label">Total Slots</div>
+            </div>
+            <div class="slot-summary-card available">
+                <div class="slot-summary-number" id="detailAvailable">-</div>
+                <div class="slot-summary-label">Available</div>
+            </div>
+            <div class="slot-summary-card occupied">
+                <div class="slot-summary-number" id="detailOccupied">-</div>
+                <div class="slot-summary-label">Occupied</div>
+            </div>
+            <div class="slot-summary-card" style="--card-accent: var(--primary-gold);">
+                <div class="slot-summary-number" id="detailPrice" style="background: linear-gradient(135deg, #fff 0%, var(--primary-gold-light) 50%, var(--primary-gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">₹250</div>
+                <div class="slot-summary-label">Price</div>
+            </div>
+        </div>
+
+        <div class="slot-grid" id="slotGrid">
+            <!-- Slots will be generated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Blynk Configuration
+        const BLINK_AUTH_TOKEN = 'UFkuUZB9u3VHAzf42iN7GDFGlFKsSXjJ';
+        const API_BASE_URL = 'https://blynk.cloud/external/api/get';
+        
+        // Virtual Pin Mapping
+        const pinMapping = {
+            'V0': { name: 'M1', zone: 'mall' },
+            'V1': { name: 'M2', zone: 'mall' },
+            'V2': { name: 'B1', zone: 'bus' },
+            'V3': { name: 'B2', zone: 'bus' }
+        };
+
+        // Zone details
+        const zoneDetails = {
+            'mall': { 
+                name: 'Mall Parking', 
+                icon: '🏬',
+                total: 2, 
+                slots: ['M1', 'M2'],
+                pins: ['V0', 'V1'],
+                price: 250
+            },
+            'bus': { 
+                name: 'Bus Stand', 
+                icon: '🚌',
+                total: 2, 
+                slots: ['B1', 'B2'],
+                pins: ['V2', 'V3'],
+                price: 150
+            },
+            'pothys': { 
+                name: 'Pothys', 
+                icon: '🏪',
+                total: 2, 
+                slots: ['P1', 'P2'],
+                upcoming: true
+            }
+        };
+
+        let previousValues = {};
+        let currentBranch = null;
+
+        // Generate slot grid HTML
+        function generateSlotGrid(branchId) {
+            const details = zoneDetails[branchId];
+            let html = '';
+
+            if (details.upcoming) {
+                details.slots.forEach(slotName => {
+                    html += `
+                        <div class="slot-box upcoming">
+                            <div class="slot-box-number">${slotName}</div>
+                            <div class="slot-box-status">Coming Soon</div>
+                        </div>
+                    `;
+                });
+            } else {
+                details.slots.forEach((slotName, index) => {
+                    const pin = details.pins[index];
+                    const value = previousValues[pin];
+                    const isOccupied = value === 1;
+                    
+                    html += `
+                        <div class="slot-box ${isOccupied ? 'occupied' : 'available'}">
+                            <div class="slot-box-number">${slotName}</div>
+                            <div class="slot-box-status">${isOccupied ? 'Occupied' : 'Available'}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            return html;
+        }
+
+        // Fetch data from Blynk API
+        async function fetchPinData(pin) {
+            try {
+                const url = `${API_BASE_URL}?token=${BLINK_AUTH_TOKEN}&pin=${pin}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error!`);
+                const data = await response.text();
+                return parseInt(data);
+            } catch (error) {
+                console.error(`Error fetching ${pin}:`, error);
+                return null;
+            }
+        }
+
+        // Fetch all pins
+        async function fetchAllData() {
+            const pins = Object.keys(pinMapping);
+            let allSuccessful = true;
+
+            for (const pin of pins) {
+                const value = await fetchPinData(pin);
+                if (value === null) {
+                    allSuccessful = false;
+                } else {
+                    previousValues[pin] = value;
+                }
+            }
+
+            updateConnectionStatus(allSuccessful);
+            updateBranchCards();
+            
+            if (currentBranch) {
+                updateSlotDetails();
+            }
+
+            // Update last update time
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+        }
+
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            const dot = document.getElementById('connectionDot');
+            const status = document.getElementById('connectionStatus');
+            
+            dot.classList.remove('connected', 'disconnected');
+            dot.classList.add(connected ? 'connected' : 'disconnected');
+            status.textContent = connected ? 'Online' : 'Offline';
+        }
+
+        // Update main page branch cards
+        function updateBranchCards() {
+            const zones = {
+                'mall': ['V0', 'V1'],
+                'bus': ['V2', 'V3']
+            };
+
+            for (const [zone, pins] of Object.entries(zones)) {
+                let available = 0;
+                let occupied = 0;
+
+                pins.forEach(pin => {
+                    const value = previousValues[pin];
+                    if (value === 1) occupied++;
+                    else if (value === 0) available++;
+                });
+
+                const availableEl = document.getElementById(zone + 'Available');
+                const statusEl = document.getElementById(zone + 'Status');
+
+                if (available + occupied === 0) {
+                    availableEl.textContent = '-';
+                    availableEl.style.fontSize = '4rem';
+                    statusEl.textContent = 'Loading...';
+                    availableEl.className = 'branch-available';
+                    statusEl.className = 'branch-status';
+                } else if (available > 0) {
+                    // All branches show "Available" text instead of number
+                    availableEl.textContent = 'Available';
+                    availableEl.style.fontSize = '1.8rem';
+                    statusEl.textContent = 'Tap to view';
+                    availableEl.className = 'branch-available green';
+                    statusEl.className = 'branch-status available';
+                } else {
+                    // Mall shows "Not Available", others show "Full"
+                    if (zone === 'mall') {
+                        availableEl.textContent = 'Not Available';
+                    } else {
+                        availableEl.textContent = 'Full';
+                    }
+                    availableEl.style.fontSize = '1.8rem';
+                    availableEl.className = 'branch-available red';
+                    statusEl.textContent = 'Full';
+                    statusEl.className = 'branch-status full';
+                }
+            }
+        }
+
+        // Show slot details page
+        function showSlotDetails(branchId) {
+            currentBranch = branchId;
+            const details = zoneDetails[branchId];
+            
+            document.getElementById('detailsTitle').innerHTML = `<span>${details.icon}</span> ${details.name}`;
+            document.getElementById('detailTotal').textContent = details.total;
+            
+            // Set price
+            const priceEl = document.getElementById('detailPrice');
+            if (details.price) {
+                priceEl.textContent = '₹' + details.price;
+            } else {
+                priceEl.textContent = '-';
+            }
+            
+            document.getElementById('slotGrid').innerHTML = generateSlotGrid(branchId);
+
+            document.getElementById('mainPage').classList.remove('active');
+            document.getElementById('slotDetailsPage').classList.add('active');
+            
+            updateSlotDetails();
+        }
+
+        // Update slot details
+        function updateSlotDetails() {
+            if (!currentBranch) return;
+
+            const details = zoneDetails[currentBranch];
+            if (details.upcoming) {
+                document.getElementById('detailAvailable').textContent = '-';
+                document.getElementById('detailOccupied').textContent = '-';
+                return;
+            }
+
+            const pins = details.pins;
+            let available = 0;
+            let occupied = 0;
+
+            pins.forEach(pin => {
+                const value = previousValues[pin];
+                if (value === 1) occupied++;
+                else if (value === 0) available++;
+            });
+
+            document.getElementById('detailAvailable').textContent = available;
+            document.getElementById('detailOccupied').textContent = occupied;
+
+            // Update slot grid
+            document.getElementById('slotGrid').innerHTML = generateSlotGrid(currentBranch);
+        }
+
+        // Go back to main page
+        function goBack() {
+            currentBranch = null;
+            document.getElementById('slotDetailsPage').classList.remove('active');
+            document.getElementById('mainPage').classList.add('active');
+        }
+
+        // Search branches
+        function searchBranches() {
+            const searchTerm = document.getElementById('branchSearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.branch-card');
+            
+            cards.forEach(card => {
+                const branchName = card.querySelector('.branch-name').textContent.toLowerCase();
+                if (branchName.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Auto-refresh every 3 seconds
+        setInterval(fetchAllData, 3000);
+        
+        // Initial fetch
+        fetchAllData();
+
+        // Login/Logout Functions
+        function getStoredUsers() {
+            const users = localStorage.getItem('parkingUsers');
+            return users ? JSON.parse(users) : [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('parkingUsers', JSON.stringify(users));
+        }
+
+        function toggleLoginRegister(event) {
+            event.preventDefault();
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const toggleText = document.getElementById('toggleText');
+            const loginSubtitle = document.getElementById('loginSubtitle');
+            const errorEl = document.getElementById('loginError');
+            const successEl = document.getElementById('loginSuccess');
+            
+            errorEl.classList.remove('show');
+            successEl.classList.remove('show');
+            
+            if (loginForm.style.display === 'none') {
+                // Switch to login
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                toggleBtn.textContent = 'Register';
+                toggleText.textContent = "Don't have an account?";
+                loginSubtitle.textContent = 'Dashboard Login';
+            } else {
+                // Switch to register
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                toggleBtn.textContent = 'Login';
+                toggleText.textContent = 'Already have an account?';
+                loginSubtitle.textContent = 'Register New Account';
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const successEl = document.getElementById('loginSuccess');
+            
+            // Validation
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Passwords do not match!';
+                errorEl.classList.add('show');
+                successEl.classList.remove('show');
+                return;
+            }
+            
+            if (password.length < 4) {
+                errorEl.textContent = 'Password must be at least 4 characters!';
+                errorEl.classList.add('show');
+                successEl.classList.remove('show');
+                return;
+            }
+            
+            // Check if user already exists
+            const users = getStoredUsers();
+            const existingUser = users.find(u => u.email === email);
+            
+            if (existingUser) {
+                errorEl.textContent = 'Email already registered! Please login.';
+                errorEl.classList.add('show');
+                successEl.classList.remove('show');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            saveUsers(users);
+            
+            // Show success and switch to login
+            errorEl.classList.remove('show');
+            successEl.textContent = 'Registration successful! Please login.';
+            successEl.classList.add('show');
+            
+            // Clear form
+            document.getElementById('registerForm').reset();
+            
+            // Switch to login after short delay
+            setTimeout(() => {
+                toggleLoginRegister(event);
+            }, 1500);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('username').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('loginError');
+            const successEl = document.getElementById('loginSuccess');
+            
+            // Get stored users
+            const users = getStoredUsers();
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                // Login successful
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showDashboard();
+                errorEl.classList.remove('show');
+                successEl.classList.remove('show');
+            } else if (users.length === 0) {
+                // No users registered yet
+                errorEl.textContent = 'No account found. Please register first!';
+                errorEl.classList.add('show');
+                successEl.classList.remove('show');
+            } else {
+                // Invalid credentials
+                errorEl.textContent = 'Invalid email or password!';
+                errorEl.classList.add('show');
+                successEl.classList.remove('show');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('currentUser');
+            showLogin();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardContainer').classList.add('active');
+            document.getElementById('logoutBtn').style.display = 'flex';
+            
+            // Start fetching data when dashboard is shown
+            fetchAllData();
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboardContainer').classList.remove('active');
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Check login status on page load
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            if (isLoggedIn) {
+                showDashboard();
+            }
+        }
+
+        // Initialize on page load
+        checkLoginStatus();
+    </script>
+</body>
+</html>
